@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>마이페이지</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="muted" th:text="${user.email}">guest@tastemap.kr</div>
+      <div class="title" th:text="${user.nickname}">맛 탐험가</div>
+    </div>
+    <form th:action="@{/auth/logout}" method="post">
+      <button class="btn secondary" type="submit">로그아웃</button>
+    </form>
+  </header>
+
+  <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
+
+  <section class="hero-card">
+    <div class="muted">나의 미식 유형</div>
+    <div class="restaurant-name" th:text="${user.profileTypeName ?: '아직 분석 전'}">아직 분석 전</div>
+    <div class="tags">
+      <span class="tag" th:text="'맛 ' + ${user.tasteScore}">맛 0</span>
+      <span class="tag" th:text="'분위기 ' + ${user.vibeScore}">분위기 0</span>
+      <span class="tag" th:text="'가성비 ' + ${user.priceScore}">가성비 0</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">활동</div>
+    <div class="grid">
+      <div class="card">
+        <div class="card-body">
+          <div class="restaurant-name" th:text="${reviews.size()} + '개'">0개</div>
+          <div class="meta">내가 남긴 영수증 리뷰</div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-body">
+          <div class="restaurant-name" th:text="${favorites.size()} + '곳'">0곳</div>
+          <div class="meta">저장한 맛집</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <a class="btn full" th:href="@{/quiz}">성향 다시 분석하기</a>
+  </section>
+
+</main>
+</body>
+</html>

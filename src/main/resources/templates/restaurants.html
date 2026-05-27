@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>맛집 찾기</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css"/>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css"/>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="brand">TasteMap</div>
+      <div class="title">맛집 찾기</div>
+      <div class="muted">영수증 리뷰 기반 추천 지도</div>
+    </div>
+    <div>
+      <a class="btn secondary" th:href="@{/}">홈으로</a>
+    </div>
+  </header>
+
+  <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
+
+  <section class="section">
+    <form id="search-form" class="form" th:action="@{/restaurants}" method="get">
+      <div class="search-row">
+        <input id="keyword-input" class="field" name="keyword" th:value="${keyword}" placeholder="식당명, 주소, 태그 검색">
+        <button class="btn" type="submit">검색</button>
+      </div>
+      <div class="region-row">
+        <input type="hidden" id="region-input" name="region" th:value="${region}">
+        <button type="button" class="region-chip" th:each="r : ${regions}" 
+                th:data-region="${r}" 
+                th:classappend="${r == region} ? 'on' : ''"
+                th:text="${r}"
+                onclick="selectRegion(this)">전체</button>
+      </div>
+    </form>
+  </section>
+
+  <section class="section">
+    <div class="section-title">검색 결과</div>
+    <div class="results-layout">
+      <div class="map-shell">
+        <div id="map"></div>
+        <div id="map-status" class="map-status">지도를 준비하는 중...</div>
+      </div>
+      <div class="grid result-list">
+        <a class="card" th:each="restaurant : ${restaurants}" th:href="@{/restaurants/{id}(id=${restaurant.id})}">
+          <div class="card-body">
+            <div>
+              <div class="restaurant-name" th:text="${restaurant.name}">식당명</div>
+              <div class="meta" th:text="${restaurant.address}">주소</div>
+            </div>
+            <div class="tags">
+              <span class="tag" th:text="${restaurant.region}">지역</span>
+              <span class="tag accent" th:text="${restaurant.tags}">태그</span>
+            </div>
+          </div>
+        </a>
+        <div class="empty" th:if="${restaurants.isEmpty()}">검색 결과가 없습니다.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">식당 직접 등록</div>
+    <form class="form" th:action="@{/restaurants}" method="post">
+      <div class="split">
+        <input class="field" name="name" placeholder="식당명" required>
+        <input class="field" name="region" placeholder="지역 예: 서울" required>
+      </div>
+      <input class="field" name="address" placeholder="주소" required>
+      <div class="split">
+        <input class="field" name="categories" placeholder="카테고리 예: 한식,데이트">
+        <input class="field" name="tags" placeholder="태그 예: 맛집,가성비">
+      </div>
+      <button class="btn full" type="submit">등록</button>
+    </form>
+  </section>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+  <script th:src="@{/js/map.js}"></script>
+  
+  <script>
+    function selectRegion(button) {
+      // Remove 'on' class from all region chips
+      document.querySelectorAll('.region-chip').forEach(btn => btn.classList.remove('on'));
+      // Add 'on' class to clicked button
+      button.classList.add('on');
+      // Update hidden input value
+      document.getElementById('region-input').value = button.getAttribute('data-region');
+      document.dispatchEvent(new CustomEvent('tastemap:region-change'));
+      document.getElementById('search-form').requestSubmit();
+    }
+  </script>
+</main>
+</body>
+</html>

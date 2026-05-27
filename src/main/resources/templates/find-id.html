@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>아이디 찾기</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="brand">TasteMap</div>
+      <div class="title">아이디 찾기</div>
+    </div>
+  </header>
+
+  <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
+
+  <section class="section auth-page">
+    <div class="section-title">가입 정보 확인</div>
+    <div class="form-message success" th:if="${foundLoginId}" th:text="'아이디는 ' + ${foundLoginId} + ' 입니다.'">아이디</div>
+    <div class="form-message error" th:if="${error}" th:text="${error}">오류</div>
+    <form class="form" method="post" th:action="@{/auth/find-id}">
+      <input class="field" name="nickname" placeholder="닉네임" required>
+      <input class="field" name="email" type="email" placeholder="이메일" required>
+      <button class="btn full" type="submit">아이디 찾기</button>
+    </form>
+    <div class="auth-actions">
+      <a th:href="@{/login}">로그인</a>
+      <a th:href="@{/signup}">회원가입</a>
+      <a th:href="@{/find-password}">비밀번호 찾기</a>
+    </div>
+  </section>
+</main>
+</body>
+</html>

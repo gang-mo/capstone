@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title th:text="${restaurant.name}">식당 상세</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="muted" th:text="${restaurant.region}">서울</div>
+      <div class="title" th:text="${restaurant.name}">식당명</div>
+    </div>
+    <a class="btn secondary" th:href="@{/restaurants}">목록</a>
+  </header>
+
+  <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
+  <section class="section">
+    <div class="card">
+      <div class="card-body">
+        <div class="meta" th:text="${restaurant.address}">주소</div>
+        <div class="tags">
+          <span class="tag" th:text="${restaurant.categories}">카테고리</span>
+          <span class="tag accent" th:text="${restaurant.tags}">태그</span>
+        </div>
+        <div class="split" style="margin-top:16px">
+          <a class="btn" th:href="@{/reviews/new(restaurantId=${restaurant.id})}">리뷰 쓰기</a>
+          <form th:action="@{/favorites/toggle}" method="post">
+            <input type="hidden" name="restaurantId" th:value="${restaurant.id}">
+            <button class="btn secondary full" type="submit" th:text="${favorite} ? '저장됨' : '저장'">저장</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">영수증 인증 리뷰</div>
+    <div class="grid">
+      <article class="card" th:each="review : ${reviews}">
+        <div class="card-body">
+          <div class="tags">
+            <span class="tag accent" th:if="${review.receiptVerified}">영수증 인증</span>
+            <span class="tag" th:text="'맛 ' + ${review.tasteRating}">맛 5</span>
+            <span class="tag" th:text="'분위기 ' + ${review.vibeRating}">분위기 4</span>
+            <span class="tag" th:text="'서비스 ' + ${review.serviceRating}">서비스 5</span>
+            <span class="tag" th:text="'가성비 ' + ${review.priceRating}">가성비 4</span>
+          </div>
+          <p class="meta" th:text="${review.content}">리뷰 내용</p>
+        </div>
+      </article>
+      <div class="empty" th:if="${reviews.isEmpty()}">아직 리뷰가 없습니다. 첫 영수증 리뷰를 남겨보세요.</div>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

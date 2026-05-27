@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>리뷰 작성</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="muted">영수증 인증 리뷰</div>
+      <div class="title" th:text="${restaurant.name}">식당명</div>
+    </div>
+  </header>
+
+  <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
+
+  <form class="section form" th:action="@{/reviews}" method="post">
+    <input type="hidden" name="restaurantId" th:value="${restaurant.id}">
+    <div class="card">
+      <div class="card-body form">
+        <div class="section-title">영수증 정보</div>
+        <input class="field" name="receiptStoreName" th:value="${restaurant.name}" placeholder="영수증 상호명" required>
+        <input class="field" type="date" name="receiptVisitedAt" required>
+        <input class="field" type="number" name="receiptAmount" min="1" placeholder="결제 금액" required>
+        <input class="field" name="receiptImageUrl" placeholder="영수증 이미지 URL 선택">
+      </div>
+    </div>
+
+    <div class="rating-grid">
+      <label class="rating-box">맛
+        <select class="field" name="tasteRating" required>
+          <option th:each="n : ${#numbers.sequence(1,5)}" th:value="${n}" th:text="${n}" th:selected="${n == 5}">5</option>
+        </select>
+      </label>
+      <label class="rating-box">분위기
+        <select class="field" name="vibeRating" required>
+          <option th:each="n : ${#numbers.sequence(1,5)}" th:value="${n}" th:text="${n}" th:selected="${n == 4}">4</option>
+        </select>
+      </label>
+      <label class="rating-box">서비스
+        <select class="field" name="serviceRating" required>
+          <option th:each="n : ${#numbers.sequence(1,5)}" th:value="${n}" th:text="${n}" th:selected="${n == 5}">5</option>
+        </select>
+      </label>
+      <label class="rating-box">가성비
+        <select class="field" name="priceRating" required>
+          <option th:each="n : ${#numbers.sequence(1,5)}" th:value="${n}" th:text="${n}" th:selected="${n == 4}">4</option>
+        </select>
+      </label>
+    </div>
+
+    <textarea class="field" name="content" placeholder="방문 경험을 자유롭게 적어주세요."></textarea>
+    <button class="btn full" type="submit">리뷰 등록</button>
+  </form>
+
+</main>
+</body>
+</html>

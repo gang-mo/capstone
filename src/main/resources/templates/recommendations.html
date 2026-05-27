@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AI 추천</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="muted" th:text="${user.profileTypeName ?: '성향 분석 전'}">성향</div>
+      <div class="title">맞춤 맛집 추천</div>
+    </div>
+    <a class="btn secondary" th:href="@{/quiz}">성향</a>
+  </header>
+
+  <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
+
+  <div class="filters">
+    <a th:each="r : ${regions}" class="chip" th:classappend="${r == region} ? 'on'" th:href="@{/recommendations(region=${r})}" th:text="${r}">전체</a>
+  </div>
+
+  <section class="section">
+    <div class="grid">
+      <a class="card" th:each="item : ${recommendations}" th:href="@{/restaurants/{id}(id=${item.restaurant.id})}">
+        <div class="card-body">
+          <div class="restaurant-name" th:text="${item.restaurant.name}">식당명</div>
+          <div class="meta" th:text="${item.reason}">추천 이유</div>
+          <div class="tags">
+            <span class="tag accent" th:text="'매칭 ' + ${#numbers.formatDecimal(item.matchScore, 1, 1)}">매칭</span>
+            <span class="tag" th:text="${item.restaurant.region}">지역</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+</main>
+</body>
+</html>

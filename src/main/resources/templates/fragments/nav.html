@@ -1,0 +1,16 @@
+<nav class="site-nav" th:fragment="nav(active)">
+  <div class="site-nav-left">
+    <a class="logo" th:href="@{/}">TasteMap</a>
+    <a th:href="@{/}" th:classappend="${active == 'home'} ? 'on'">홈</a>
+    <a th:href="@{/recommendations}" th:classappend="${active == 'ai'} ? 'on'">AI추천</a>
+    <a th:href="@{/restaurants}" th:classappend="${active == 'restaurants'} ? 'on'">맛집</a>
+  </div>
+  <div class="site-nav-right">
+    <a th:href="@{/reviews/new(restaurantId='seed-001')}" th:classappend="${active == 'review'} ? 'on'">리뷰작성</a>
+    <a th:href="@{/mypage}" th:classappend="${active == 'mypage'} ? 'on'">MY</a>
+    <a th:if="${session.LOGIN_USER_ID == null}" th:href="@{/login}" th:classappend="${active == 'login'} ? 'on'">로그인</a>
+    <form th:if="${session.LOGIN_USER_ID != null}" class="nav-form" th:action="@{/auth/logout}" method="post">
+      <button class="nav-link-button" type="submit">로그아웃</button>
+    </form>
+  </div>
+</nav>

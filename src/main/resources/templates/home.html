@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>TasteMap</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="muted" th:text="${user.nickname} + '님 취향 기반'">맛 탐험가님 취향 기반</div>
+      <div class="title">오늘 갈 만한 맛집</div>
+    </div>
+    <div class="brand">TasteMap</div>
+  </header>
+
+  <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
+
+  <section class="hero-card" th:if="${!recommendations.isEmpty()}">
+    <div class="muted">AI 추천</div>
+    <div class="restaurant-name" th:text="${recommendations[0].restaurant.name}">연남 식탁</div>
+    <div class="meta" th:text="${recommendations[0].reason}">추천 이유</div>
+    <div class="tags">
+      <span class="tag accent" th:text="'매칭 ' + ${#numbers.formatDecimal(recommendations[0].matchScore, 1, 1)}">매칭 12.0</span>
+      <span class="tag" th:text="${recommendations[0].restaurant.region}">서울</span>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="section-title">근처 인기 맛집</div>
+    <div class="grid">
+      <a class="card" th:each="restaurant : ${restaurants}" th:href="@{/restaurants/{id}(id=${restaurant.id})}">
+        <div class="card-body">
+          <div class="restaurant-name" th:text="${restaurant.name}">식당명</div>
+          <div class="meta" th:text="${restaurant.address}">주소</div>
+          <div class="tags">
+            <span class="tag" th:text="${restaurant.region}">서울</span>
+            <span class="tag accent" th:text="${restaurant.tags}">태그</span>
+          </div>
+        </div>
+      </a>
+    </div>
+  </section>
+
+  
+</main>
+</body>
+</html>

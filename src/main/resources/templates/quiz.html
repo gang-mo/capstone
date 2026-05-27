@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>성향 테스트</title>
+  <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div>
+      <div class="muted">MBTI처럼 가볍게</div>
+      <div class="title">맛집 취향 분석</div>
+    </div>
+  </header>
+
+  <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
+
+  <form class="section form" th:action="@{/quiz}" method="post">
+    <section class="card" th:each="question, stat : ${questions}">
+      <div class="card-body">
+        <div class="section-title" th:text="${stat.count} + '. ' + ${question.text}">질문</div>
+        <select class="field" name="answers" required>
+          <option value="">선택해주세요</option>
+          <option th:each="option : ${question.options}" th:value="${option.id}" th:text="${option.label}">선택지</option>
+        </select>
+      </div>
+    </section>
+    <button class="btn full" type="submit">분석하고 추천 받기</button>
+  </form>
+
+</main>
+</body>
+</html>
