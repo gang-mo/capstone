@@ -17,6 +17,13 @@
 
   <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
 
+  <section class="method-card">
+    <div class="eyebrow">가중치 산정 기준</div>
+    <div class="section-title">같은 5점 척도로 직접 정해요</div>
+    <p class="meta">맛·분위기·가성비·서비스·검증도를 모두 1~5점으로 답하면, 합계가 100%가 되도록 정규화합니다. 특정 유형에 임의의 배수를 주지 않습니다.</p>
+    <div class="formula">항목 가중치 = 해당 항목 응답 점수 ÷ 5개 항목의 응답 점수 합</div>
+  </section>
+
   <form class="section form" th:action="@{/quiz}" method="post">
     <section class="card" th:each="question, stat : ${questions}">
       <div class="card-body">
@@ -27,7 +34,7 @@
         </select>
       </div>
     </section>
-    <button class="btn full" type="submit">분석하고 추천 받기</button>
+    <button class="btn full" type="submit">가중치 계산하고 추천 받기</button>
   </form>
 
 </main>

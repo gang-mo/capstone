@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>AI 추천</title>
+  <title>취향 추천</title>
   <link rel="stylesheet" th:href="@{/css/app.css}">
 </head>
 <body>
@@ -18,22 +18,68 @@
 
   <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
 
+  <section class="method-card" th:if="${!recommendations.isEmpty()}">
+    <div class="eyebrow">설명 가능한 추천 알고리즘</div>
+    <div class="section-title">내 응답과 영수증 정보 리뷰로 계산했어요</div>
+    <div class="weight-grid">
+      <div class="weight-item" th:each="weight : ${recommendations[0].evidence.preferenceWeights}">
+        <span th:text="${weight.key}">맛</span>
+        <strong th:text="${#numbers.formatDecimal(weight.value, 1, 1)} + '%'">20.0%</strong>
+      </div>
+    </div>
+    <div class="formula">추천점수 = Σ(내 가중치 × 보정 별점) + (검증도 가중치 × 영수증 근거점수)</div>
+    <p class="meta">리뷰가 적은 식당의 별점 과대평가를 막기 위해 3점·5개 표본의 중립 사전값으로 보정합니다. 영수증 정보가 갖춰진 리뷰 비율과 표본 수는 검증도 점수에 반영됩니다.</p>
+  </section>
+
   <div class="filters">
     <a th:each="r : ${regions}" class="chip" th:classappend="${r == region} ? 'on'" th:href="@{/recommendations(region=${r})}" th:text="${r}">전체</a>
   </div>
 
   <section class="section">
     <div class="grid">
-      <a class="card" th:each="item : ${recommendations}" th:href="@{/restaurants/{id}(id=${item.restaurant.id})}">
+      <article class="card" th:each="item : ${recommendations}">
         <div class="card-body">
-          <div class="restaurant-name" th:text="${item.restaurant.name}">식당명</div>
-          <div class="meta" th:text="${item.reason}">추천 이유</div>
-          <div class="tags">
-            <span class="tag accent" th:text="'매칭 ' + ${#numbers.formatDecimal(item.matchScore, 1, 1)}">매칭</span>
-            <span class="tag" th:text="${item.restaurant.region}">지역</span>
-          </div>
+          <a class="recommendation-main" th:href="@{/restaurants/{id}(id=${item.restaurant.id})}">
+            <div class="restaurant-name" th:text="${item.restaurant.name}">식당명</div>
+            <div class="meta" th:text="${item.reason}">추천 이유</div>
+            <div class="tags">
+              <span class="tag accent" th:text="'취향 적합도 ' + ${#numbers.formatDecimal(item.matchScore, 1, 1)} + '점'">취향 적합도</span>
+              <span class="tag" th:text="${item.restaurant.region}">지역</span>
+              <span class="tag rank-up" th:if="${item.rankChange > 0}" th:text="'일반 별점순보다 ' + ${item.rankChange} + '단계 ↑'">순위 상승</span>
+            </div>
+            <div class="recommendation-cta">식당 상세 보기 <span aria-hidden="true">→</span></div>
+          </a>
+          <details class="evidence">
+            <summary>이 점수의 근거 보기</summary>
+            <div class="evidence-grid">
+              <div th:each="rating : ${item.evidence.adjustedRatings}">
+                <span th:text="${rating.key} + ' 보정별점'">맛 보정별점</span>
+                <strong th:text="${#numbers.formatDecimal(rating.value, 1, 1)} + ' / 5'">3.0 / 5</strong>
+              </div>
+              <div>
+                <span>영수증 근거점수</span>
+                <strong th:text="${#numbers.formatDecimal(item.evidence.evidenceScore, 1, 1)} + ' / 100'">0 / 100</strong>
+              </div>
+              <div>
+                <span>리뷰 표본</span>
+                <strong th:text="${item.evidence.verifiedReviewCount} + ' / ' + ${item.evidence.reviewCount} + '개 정보확인'">0개</strong>
+              </div>
+            </div>
+            <div class="contribution-row">
+              <span th:each="part : ${item.evidence.scoreContributions}"
+                    th:text="${part.key} + ' +' + ${#numbers.formatDecimal(part.value, 1, 1)}">맛 +12.0</span>
+            </div>
+          </details>
         </div>
-      </a>
+      </article>
+    </div>
+  </section>
+
+  <section class="difference-card">
+    <div class="eyebrow">기존 맛집 서비스와의 차이</div>
+    <div class="comparison-grid">
+      <div><strong>일반 추천</strong><span>평균 별점·인기순 중심</span></div>
+      <div><strong>TasteMap</strong><span>개인별 5축 가중치 + 영수증 검증도 + 점수 근거 공개</span></div>
     </div>
   </section>
 

@@ -22,8 +22,11 @@
       <div class="card-body">
         <div class="meta" th:text="${restaurant.address}">주소</div>
         <div class="tags">
-          <span class="tag" th:text="${restaurant.categories}">카테고리</span>
-          <span class="tag accent" th:text="${restaurant.tags}">태그</span>
+          <span class="tag" th:if="${restaurant.categories != null and !#strings.isEmpty(#strings.trim(restaurant.categories))}"
+                th:text="${restaurant.categories}">카테고리</span>
+          <span class="tag accent"
+                th:if="${restaurant.tags != null and !#strings.isEmpty(#strings.trim(restaurant.tags))}"
+                th:text="${restaurant.tags}">태그</span>
         </div>
         <div class="split" style="margin-top:16px">
           <a class="btn" th:href="@{/reviews/new(restaurantId=${restaurant.id})}">리뷰 쓰기</a>
@@ -37,18 +40,29 @@
   </section>
 
   <section class="section">
-    <div class="section-title">영수증 인증 리뷰</div>
+    <div class="section-title">영수증 정보 리뷰</div>
     <div class="grid">
-      <article class="card" th:each="review : ${reviews}">
+      <article class="card" th:each="review : ${reviews}" th:with="analysis=${reviewAnalyses[review.id]}">
         <div class="card-body">
           <div class="tags">
-            <span class="tag accent" th:if="${review.receiptVerified}">영수증 인증</span>
+            <span class="tag accent" th:if="${review.receiptVerified}">영수증 정보 확인</span>
             <span class="tag" th:text="'맛 ' + ${review.tasteRating}">맛 5</span>
             <span class="tag" th:text="'분위기 ' + ${review.vibeRating}">분위기 4</span>
             <span class="tag" th:text="'서비스 ' + ${review.serviceRating}">서비스 5</span>
             <span class="tag" th:text="'가성비 ' + ${review.priceRating}">가성비 4</span>
           </div>
           <p class="meta" th:text="${review.content}">리뷰 내용</p>
+          <div class="ai-review" th:if="${analysis != null}">
+            <div class="eyebrow">OpenAI 리뷰 분석</div>
+            <p class="meta" th:text="${analysis.summary}">리뷰 요약</p>
+            <div class="tags">
+              <span class="tag" th:if="${analysis.tasteMentioned}" th:text="'맛 ' + ${analysis.tasteScore}">맛</span>
+              <span class="tag" th:if="${analysis.vibeMentioned}" th:text="'분위기 ' + ${analysis.vibeScore}">분위기</span>
+              <span class="tag" th:if="${analysis.serviceMentioned}" th:text="'서비스 ' + ${analysis.serviceScore}">서비스</span>
+              <span class="tag" th:if="${analysis.priceMentioned}" th:text="'가성비 ' + ${analysis.priceScore}">가성비</span>
+              <span class="tag" th:text="'분석 신뢰도 ' + ${#numbers.formatDecimal(analysis.confidence * 100, 1, 0)} + '%'">신뢰도</span>
+            </div>
+          </div>
         </div>
       </article>
       <div class="empty" th:if="${reviews.isEmpty()}">아직 리뷰가 없습니다. 첫 영수증 리뷰를 남겨보세요.</div>

@@ -57,7 +57,11 @@
             </div>
             <div class="tags">
               <span class="tag" th:text="${restaurant.region}">지역</span>
-              <span class="tag accent" th:text="${restaurant.tags}">태그</span>
+              <span class="tag" th:if="${restaurant.categories != null and !#strings.isEmpty(#strings.trim(restaurant.categories))}"
+                    th:text="${restaurant.categories}">카테고리</span>
+              <span class="tag accent"
+                    th:if="${restaurant.tags != null and !#strings.isEmpty(#strings.trim(restaurant.tags))}"
+                    th:text="${restaurant.tags}">태그</span>
             </div>
           </div>
         </a>

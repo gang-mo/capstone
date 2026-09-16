@@ -3,6 +3,7 @@ package com.tastemap.service;
 import com.tastemap.domain.Review;
 import com.tastemap.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +16,7 @@ public class ReviewService {
 
     private final ReviewRepository reviewRepository;
     private final IdGenerator idGenerator;
+    private final ApplicationEventPublisher eventPublisher;
 
     @Transactional
     public Review write(String userId, ReviewForm form) {
@@ -23,7 +25,7 @@ public class ReviewService {
                 && form.receiptVisitedAt() != null
                 && form.receiptAmount() != null
                 && form.receiptAmount() > 0;
-        return reviewRepository.save(new Review(
+        Review review = reviewRepository.save(new Review(
                 idGenerator.create("review"),
                 userId,
                 form.restaurantId(),
@@ -38,6 +40,8 @@ public class ReviewService {
                 form.priceRating(),
                 form.content()
         ));
+        eventPublisher.publishEvent(new ReviewCreatedEvent(review.getId()));
+        return review;
     }
 
     @Transactional(readOnly = true)

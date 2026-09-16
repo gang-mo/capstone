@@ -18,15 +18,17 @@
 
   <nav th:replace="~{fragments/nav :: nav(${active})}"></nav>
 
-  <section class="hero-card" th:if="${!recommendations.isEmpty()}">
-    <div class="muted">AI 추천</div>
+  <a class="hero-card hero-link" th:if="${!recommendations.isEmpty()}"
+     th:href="@{/restaurants/{id}(id=${recommendations[0].restaurant.id})}">
+    <div class="muted">취향 추천 알고리즘</div>
     <div class="restaurant-name" th:text="${recommendations[0].restaurant.name}">연남 식탁</div>
     <div class="meta" th:text="${recommendations[0].reason}">추천 이유</div>
     <div class="tags">
-      <span class="tag accent" th:text="'매칭 ' + ${#numbers.formatDecimal(recommendations[0].matchScore, 1, 1)}">매칭 12.0</span>
+      <span class="tag accent" th:text="'취향 적합도 ' + ${#numbers.formatDecimal(recommendations[0].matchScore, 1, 1)} + '점'">취향 적합도 60.0점</span>
       <span class="tag" th:text="${recommendations[0].restaurant.region}">서울</span>
     </div>
-  </section>
+    <div class="recommendation-cta">추천 식당 상세 보기 <span aria-hidden="true">→</span></div>
+  </a>
 
   <section class="section">
     <div class="section-title">근처 인기 맛집</div>
@@ -37,7 +39,11 @@
           <div class="meta" th:text="${restaurant.address}">주소</div>
           <div class="tags">
             <span class="tag" th:text="${restaurant.region}">서울</span>
-            <span class="tag accent" th:text="${restaurant.tags}">태그</span>
+            <span class="tag" th:if="${restaurant.categories != null and !#strings.isEmpty(#strings.trim(restaurant.categories))}"
+                  th:text="${restaurant.categories}">카테고리</span>
+            <span class="tag accent"
+                  th:if="${restaurant.tags != null and !#strings.isEmpty(#strings.trim(restaurant.tags))}"
+                  th:text="${restaurant.tags}">태그</span>
           </div>
         </div>
       </a>

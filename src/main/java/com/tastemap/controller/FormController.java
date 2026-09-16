@@ -1,21 +1,24 @@
 package com.tastemap.controller;
 
-import com.tastemap.domain.UserAccount;
-import com.tastemap.service.AuthService;
-import com.tastemap.service.FavoriteService;
-import com.tastemap.service.PersonalityService;
-import com.tastemap.service.RestaurantService;
-import com.tastemap.service.ReviewService;
+import java.time.LocalDate;
+import java.util.List;
+
 import jakarta.servlet.http.HttpSession;
-import lombok.RequiredArgsConstructor;
+
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 
-import java.time.LocalDate;
-import java.util.List;
+import com.tastemap.domain.UserAccount;
+import com.tastemap.service.AuthService;
+import com.tastemap.service.FavoriteService;
+import com.tastemap.service.PersonalityService;
+import com.tastemap.service.RestaurantService;
+import com.tastemap.service.ReviewService;
+
+import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
@@ -46,7 +49,7 @@ public class FormController {
             return "signup";
         }
     }
-
+ 
     @PostMapping("/auth/login")
     public String login(@RequestParam("loginId") String loginId,
                         @RequestParam("password") String password,

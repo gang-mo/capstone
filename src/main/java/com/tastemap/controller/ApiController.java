@@ -42,7 +42,7 @@ public class ApiController {
                                                HttpSession session) {
         UserAccount user = currentUserSupport.user(session);
         return Map.of(
-                "intro", "성향 테스트와 영수증 인증 리뷰를 함께 반영했어요.",
+                "intro", "5축 취향 가중치와 영수증 정보 리뷰를 반영한 설명 가능한 추천입니다.",
                 "recommendations", recommendationService.recommend(user, region)
         );
     }

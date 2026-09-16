@@ -5,6 +5,7 @@ import com.tastemap.domain.UserAccount;
 import com.tastemap.service.FavoriteService;
 import com.tastemap.service.PersonalityService;
 import com.tastemap.service.RecommendationService;
+import com.tastemap.service.ReviewAnalysisService;
 import com.tastemap.service.RestaurantService;
 import com.tastemap.service.ReviewService;
 import jakarta.servlet.http.HttpSession;
@@ -27,6 +28,7 @@ public class PageController {
     private final FavoriteService favoriteService;
     private final PersonalityService personalityService;
     private final RecommendationService recommendationService;
+    private final ReviewAnalysisService reviewAnalysisService;
 
     @GetMapping("/")
     public String home(HttpSession session, Model model) {
@@ -56,9 +58,11 @@ public class PageController {
     public String restaurant(@PathVariable("id") String id, HttpSession session, Model model) {
         UserAccount user = currentUserSupport.user(session);
         Restaurant restaurant = restaurantService.get(id);
+        var reviews = reviewService.byRestaurant(id);
         model.addAttribute("user", user);
         model.addAttribute("restaurant", restaurant);
-        model.addAttribute("reviews", reviewService.byRestaurant(id));
+        model.addAttribute("reviews", reviews);
+        model.addAttribute("reviewAnalyses", reviewAnalysisService.byReviews(reviews));
         model.addAttribute("favorite", favoriteService.exists(user.getId(), id));
         model.addAttribute("active", "restaurants");
         return "restaurant-detail";

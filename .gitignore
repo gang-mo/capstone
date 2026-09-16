@@ -6,3 +6,4 @@ out/
 *.iml
 .env
 .DS_Store
+README.md
